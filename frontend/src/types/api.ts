@@ -8,7 +8,6 @@ export type SlotName =
   | 'phone'
   | 'complaint_type'
   | 'occurred_date'
-  | 'description'
   | 'reply_channel'
 
 /** consent는 boolean, 나머지는 문자열. 부분값은 '?' 포함 (예: 010-????-7777) */

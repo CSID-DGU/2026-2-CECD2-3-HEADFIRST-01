@@ -32,7 +32,6 @@ const SLOT_ORDER: SlotName[] = [
   'phone',
   'complaint_type',
   'occurred_date',
-  'description',
   'reply_channel',
 ]
 
@@ -63,11 +62,10 @@ const SCRIPT: Record<SlotName, ScriptLine> = {
     frames: () => [inform('complaint_type', '도로·보도 파손'), inform('phone', '010-1234-????')],
   },
   occurred_date: { utterance: '추석 지나고 한 닷새 됐나', frames: () => [uncertain('occurred_date')] },
-  description: {
-    utterance: '우리 집 앞에 길이 움푹 패여서 어제 할머니가 넘어질 뻔했어 아 그리고 전화번호 끝자리 오육칠팔 아니고 오육칠구예요',
-    frames: () => [inform('description', '집 앞 도로가 패여 보행자가 넘어질 뻔함'), inform('phone', '010-1234-5679')],
+  reply_channel: {
+    utterance: '문자는 내가 못 봐요 아 그리고 전화번호 끝자리 오육칠팔 아니고 오육칠구예요',
+    frames: () => [inform('reply_channel', '전화'), inform('phone', '010-1234-5679')],
   },
-  reply_channel: { utterance: '문자는 내가 못 봐요', frames: () => [inform('reply_channel', '전화')] },
 }
 
 /** 상대 날짜 예시는 오늘 통화 기준으로 다시 계산 */
