@@ -2,7 +2,7 @@ import { config } from '@/config'
 import { INTENT_MAP } from '@/constants/ontology'
 import type { PipelineStage } from '@/types/dialog'
 import type { Frame, SessionDetail, SessionSnapshot, TurnResult } from '@/types/api'
-import { ApiError, apiRequest, jsonBody } from './client'
+import { apiRequest, jsonBody } from './client'
 import * as mock from './mockSession'
 
 /** 한 턴의 민원인 입력 */
@@ -15,8 +15,8 @@ export type SendTurnOptions = RequestOptions & {
   onStage?: (stage: PipelineStage) => void
 }
 
-/** 음성 턴은 서버 미구현. API 모드에서는 텍스트 입력만 */
-export const supportsVoice = config.useMock
+/** 음성 턴: Mock 모드와 API 모드 모두 지원 */
+export const supportsVoice = true
 
 const sessionPath = (id: string) => `/api/sessions/${encodeURIComponent(id)}`
 
@@ -37,7 +37,11 @@ export async function getSession(sessionId: string, opts: RequestOptions = {}): 
   }
 }
 
-/** 텍스트 턴: POST /api/sessions/{sessionId}/turns/text */
+/**
+ * 한 턴 보내기
+ * - 텍스트: POST /api/sessions/{sessionId}/turns/text
+ * - 음성: POST /api/sessions/{sessionId}/turns (multipart, 필드명 audio) → 서버에서 STT 후 같은 방식으로 분류
+ */
 export async function sendTurn(
   sessionId: string,
   input: TurnInput,
@@ -46,11 +50,20 @@ export async function sendTurn(
   if (config.useMock) return normalizeTurn(await mock.sendTurn(sessionId, input, options))
 
   if (input.kind === 'voice') {
-    throw new ApiError('음성 입력은 아직 서버에서 지원하지 않습니다. 텍스트로 입력해주세요.', undefined, 'INVALID_REQUEST')
+    const form = new FormData()
+    form.append('audio', input.audio, input.audio.name)
+    // 서버는 STT와 분류를 한 요청에서 처리하므로 단계를 나눠 받을 수 없다. 업로드가 시작되면 '텍스트 변환'으로 표시
+    options.onStage?.('stt')
+    // Content-Type 은 브라우저가 boundary 와 함께 붙이므로 직접 넣지 않는다
+    const res = await apiRequest<TurnResult>(`${sessionPath(sessionId)}/turns`, {
+      method: 'POST',
+      body: form,
+      signal: options.signal,
+    })
+    return normalizeTurn(res)
   }
 
   options.onStage?.('inference')
-  // TODO: 음성 턴 POST /api/sessions/{sessionId}/turns 구현되면 여기서 분기
   const res = await apiRequest<TurnResult>(
     `${sessionPath(sessionId)}/turns/text`,
     jsonBody({ text: input.text }, { signal: options.signal }),

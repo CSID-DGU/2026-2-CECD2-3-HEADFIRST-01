@@ -32,8 +32,18 @@ VITE_API_PROXY_TARGET=http://localhost:8000   # 백엔드 주소
 
 | 모드 | 설정 | 동작 |
 | --- | --- | --- |
-| Mock | `VITE_USE_MOCK=true` (기본값) | 백엔드 없이 정해진 시연 대화. 음성·텍스트 입력 모두 가능 |
-| API | `VITE_USE_MOCK=false` | 실제 백엔드 호출. 지금은 텍스트 입력만 (음성 턴은 연결 예정) |
+| Mock | `VITE_USE_MOCK=true` (기본값) | 백엔드 없이 정해진 시연 대화 |
+| API | `VITE_USE_MOCK=false` | 실제 백엔드 호출 |
+
+두 모드 모두 음성(녹음·파일)과 텍스트 입력을 받습니다.
+음성은 백엔드 `STT_ENGINE` 에 따라 다르게 전사됩니다.
+
+| `STT_ENGINE` | 전사 결과 |
+| --- | --- |
+| `stub` (기본값) | 무엇을 말하든 정해진 문장. GPU 없이 연결 확인용 |
+| `whisper_local` | faster-whisper 로 실제 전사. GPU 서버에서 실행 |
+
+음성 파일은 10MB·60초 이하만 받습니다 (녹음은 30초에서 자동으로 멈춤).
 
 ## 사용하는 API
 
@@ -42,6 +52,7 @@ VITE_API_PROXY_TARGET=http://localhost:8000   # 백엔드 주소
 | POST | `/api/sessions` | 대화 시작, 첫 질문 받기 |
 | GET | `/api/sessions/{sessionId}` | 대화 상태 조회 (새로고침 시 복원) |
 | POST | `/api/sessions/{sessionId}/turns/text` | 텍스트 턴 |
+| POST | `/api/sessions/{sessionId}/turns` | 음성 턴 (multipart, 필드명 `audio`) |
 
 응답 규격은 `src/types/api.ts` 에 있습니다.
 
@@ -97,7 +108,3 @@ src/
 - **react-router-dom v7**
 - **lucide-react** (아이콘)
 - 녹음은 브라우저 내장 `MediaRecorder`
-
-## 다음 할 일
-
-- [ ] 음성 턴 연결 (`POST /api/sessions/{sessionId}/turns`, STT)
