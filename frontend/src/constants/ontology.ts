@@ -117,19 +117,6 @@ export const INTENTS: IntentDef[] = [
     ],
   },
   {
-    key: 'description',
-    label: '민원 내용',
-    question: '어떤 상황인지 자세히 말씀해 주세요.',
-    valueType: 'free_text',
-    format: '한두 문장 요약',
-    examples: [
-      {
-        utterance: '우리 집 앞에 길이 움푹 패여서 어제 할머니가 넘어질 뻔했어 그거 좀 고쳐줘',
-        frames: [inform('description', '집 앞 도로가 패여 보행자가 넘어질 뻔함')],
-      },
-    ],
-  },
-  {
     key: 'reply_channel',
     label: '회신 방법',
     question: '처리 결과는 어떻게 알려드릴까요?',

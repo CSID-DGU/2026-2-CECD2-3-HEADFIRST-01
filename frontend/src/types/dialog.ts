@@ -11,7 +11,6 @@ export type IntentKey =
   | 'phone'
   | 'complaint_type'
   | 'occurred_date'
-  | 'description'
   | 'reply_channel'
 
 /**
