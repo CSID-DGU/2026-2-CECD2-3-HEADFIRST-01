@@ -1,5 +1,5 @@
 import { INTENTS, INTENT_MAP, type OntologyExample } from '@/constants/ontology'
-import type { PipelineStage } from '@/types/classify'
+import type { PipelineStage } from '@/types/dialog'
 import type {
   Frame,
   SessionDetail,

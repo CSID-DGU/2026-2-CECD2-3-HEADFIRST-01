@@ -1,11 +1,6 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { AboutPage } from '@/pages/AboutPage'
-import { ClassifyPage } from '@/pages/ClassifyPage'
 import { ConsultPage } from '@/pages/ConsultPage'
-import { EvaluationPage } from '@/pages/EvaluationPage'
-import { HistoryPage } from '@/pages/HistoryPage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export default function App() {
   return (
@@ -13,11 +8,8 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<ConsultPage />} />
-          <Route path="classify" element={<ClassifyPage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="evaluation" element={<EvaluationPage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="*" element={<NotFoundPage />} />
+          {/* 상담 화면 하나만 있으므로 다른 주소는 모두 상담 화면으로 보낸다 */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

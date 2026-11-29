@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Braces, Keyboard, Mic, RotateCw, Send } from 'lucide-react'
+import { Braces, Keyboard, Mic, Send, SkipForward } from 'lucide-react'
 import type { Turn } from '@/types/dialog'
 import { AudioReplayButton } from './AudioReplayButton'
 import { FrameChips } from './FrameChips'
@@ -7,12 +7,13 @@ import { FrameChips } from './FrameChips'
 /**
  * 이번 턴의 판단
  * - 물은 항목에 값을 받았으면(inform) 접수
- * - 물은 항목이 uncertain 이거나 분류 결과에 없으면 재질문
+ * - 물은 항목이 uncertain 이거나 분류 결과에 없으면 미접수
+ *   (팀 결정 10/16: uncertain 이면 같은 항목을 다시 묻지 않고 다음 질문으로 넘어간다)
  */
-function verdictOf(turn: Turn): 'accept' | 'reask' | null {
+function verdictOf(turn: Turn): 'accept' | 'missed' | null {
   if (turn.askedIntent === null) return null
   const asked = turn.frames.find((f) => f.intent === turn.askedIntent)
-  return asked?.action === 'inform' ? 'accept' : 'reask'
+  return asked?.action === 'inform' ? 'accept' : 'missed'
 }
 
 /** 서버·모델 출력과 같은 키 이름(slot/action/value)으로 보여 준다 */
@@ -43,10 +44,10 @@ export function UserBubble({ turn }: { turn: Turn }) {
             접수
           </span>
         )}
-        {verdict === 'reask' && (
+        {verdict === 'missed' && (
           <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-700">
-            <RotateCw className="size-3" />
-            재질문
+            <SkipForward className="size-3" />
+            미접수
           </span>
         )}
       </p>

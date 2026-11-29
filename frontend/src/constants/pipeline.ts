@@ -1,5 +1,5 @@
 import { Braces, CloudUpload, Cpu, FileText, type LucideIcon } from 'lucide-react'
-import type { PipelineStage } from '@/types/classify'
+import type { PipelineStage } from '@/types/dialog'
 
 export type PipelineStep = {
   stage: PipelineStage
