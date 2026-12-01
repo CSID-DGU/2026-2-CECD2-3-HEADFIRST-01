@@ -4,6 +4,7 @@ import type { TurnInput } from '@/api/session'
 import { PageHeader } from '@/components/common/PageHeader'
 import { ChatTimeline } from '@/components/dialog/ChatTimeline'
 import { Composer } from '@/components/dialog/Composer'
+import { ProcessCard } from '@/components/dialog/ProcessCard'
 import { StatePanel } from '@/components/dialog/StatePanel'
 import { useDialog } from '@/hooks/useDialog'
 import { formatKoreanDate } from '@/utils/date'
@@ -37,7 +38,7 @@ export function ConsultPage() {
   return (
     <>
       <PageHeader
-        title="구청 민원 전화 접수"
+        title="구청 민원 접수"
         actions={
           <>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
@@ -127,8 +128,9 @@ export function ConsultPage() {
           )}
         </section>
 
-        <aside className="lg:sticky lg:top-6">
+        <aside className="space-y-4 lg:sticky lg:top-6">
           <StatePanel slots={model.slots} askingIntent={askingIntent} lastTurn={lastTurn} />
+          <ProcessCard lastTurn={lastTurn} pending={model.pending} />
         </aside>
       </div>
     </>
