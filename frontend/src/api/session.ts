@@ -1,6 +1,6 @@
 import { config } from '@/config'
 import { INTENT_MAP } from '@/constants/ontology'
-import type { PipelineStage } from '@/types/classify'
+import type { PipelineStage } from '@/types/dialog'
 import type { Frame, SessionDetail, SessionSnapshot, TurnResult } from '@/types/api'
 import { ApiError, apiRequest, jsonBody } from './client'
 import * as mock from './mockSession'

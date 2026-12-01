@@ -3,7 +3,7 @@ import { ApiError, type ClientErrorCode } from '@/api/client'
 import { createSession, getSession, sendTurn, type TurnInput } from '@/api/session'
 import { INTENT_MAP } from '@/constants/ontology'
 import type { Frame as ApiFrame, NextQuestion, SessionDetail, SessionSnapshot, SlotValues, TurnResult } from '@/types/api'
-import type { PipelineStage } from '@/types/classify'
+import type { PipelineStage } from '@/types/dialog'
 import type { DialogSlots, Frame, IntentKey, Turn } from '@/types/dialog'
 import { todayISO } from '@/utils/date'
 import {

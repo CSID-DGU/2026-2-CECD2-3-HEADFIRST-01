@@ -78,3 +78,6 @@ export type Turn = {
     total?: number
   }
 }
+
+/** 화면에 보여주는 처리 단계 (파이프라인 진행 표시와 동일) */
+export type PipelineStage = 'upload' | 'stt' | 'parse' | 'inference'
