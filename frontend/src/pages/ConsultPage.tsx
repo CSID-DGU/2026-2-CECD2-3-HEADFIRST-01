@@ -8,7 +8,7 @@ import { StatePanel } from '@/components/dialog/StatePanel'
 import { useDialog } from '@/hooks/useDialog'
 import { formatKoreanDate } from '@/utils/date'
 
-/** 상담 데모: AI 상담원 질문 → 민원인 응답(음성/텍스트) → 턴마다 분류 → 접수 상태 누적 */
+/** 상담 화면: AI 상담원 질문 → 민원인 응답(음성/텍스트) → 턴마다 분류 → 접수 상태 누적 */
 export function ConsultPage() {
   const { model, step, sending, loading, send, cancel, reset, retry, reload } = useDialog()
   const [inputError, setInputError] = useState<string | null>(null)
@@ -37,8 +37,7 @@ export function ConsultPage() {
   return (
     <>
       <PageHeader
-        title="상담 데모"
-        description="AI 상담원이 순서대로 묻고, 민원인 답변을 턴마다 분류해 접수 상태를 채웁니다."
+        title="구청 민원 전화 접수"
         actions={
           <>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
