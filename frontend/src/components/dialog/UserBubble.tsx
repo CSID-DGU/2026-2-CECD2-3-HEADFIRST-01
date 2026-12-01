@@ -19,7 +19,6 @@ export function UserBubble({ turn }: { turn: Turn }) {
   const [showJson, setShowJson] = useState(false)
   const InputIcon = turn.input === 'voice' ? Mic : Keyboard
   const verdict = verdictOf(turn)
-  const { stt, inference, total } = turn.latencyMs ?? {}
 
   return (
     <div className="flex flex-col items-end gap-1.5">
@@ -47,10 +46,6 @@ export function UserBubble({ turn }: { turn: Turn }) {
       <div className="flex max-w-[92%] flex-col items-end gap-1">
         <FrameChips frames={turn.frames} askedIntent={turn.askedIntent} changes={turn.changes} />
         <div className="flex items-center gap-2 text-[11px] text-slate-400 tabular-nums">
-          {stt != null && <span>STT {stt} ms</span>}
-          {inference != null && <span>모델 {inference} ms</span>}
-          {total != null && <span>전체 {total} ms</span>}
-          {turn.sttEngine && <span>({turn.sttEngine})</span>}
           <button
             type="button"
             onClick={() => setShowJson((v) => !v)}
