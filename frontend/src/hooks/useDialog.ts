@@ -72,7 +72,7 @@ const toUiFrames = (frames: ApiFrame[]): Frame[] =>
 
 const questionOf = (slot: IntentKey) => INTENT_MAP[slot].question
 
-const RETRYABLE: ClientErrorCode[] = ['LLM_FAILED', 'LLM_TIMEOUT', 'NETWORK']
+const RETRYABLE: ClientErrorCode[] = ['LLM_FAILED', 'LLM_TIMEOUT', 'STT_FAILED', 'NETWORK']
 
 function toDialogError(err: unknown): DialogError {
   if (err instanceof ApiError) {

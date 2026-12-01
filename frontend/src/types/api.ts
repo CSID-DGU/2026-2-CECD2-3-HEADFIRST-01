@@ -36,6 +36,10 @@ export type ErrorCode =
   | 'INVALID_REQUEST' // 422 빈 text 등
   | 'LLM_FAILED' // 502 분류기 오류 (같은 발화 재전송 가능)
   | 'LLM_TIMEOUT' // 504 분류기 시간 초과 (같은 발화 재전송 가능)
+  | 'AUDIO_TOO_LARGE' // 413 음성 10MB·60초 초과
+  | 'EMPTY_AUDIO' // 400 빈 파일·말소리 없음
+  | 'UNSUPPORTED_AUDIO' // 400 지원하지 않는 형식·손상된 파일
+  | 'STT_FAILED' // 502 음성 인식 실패 (같은 음성 재전송 가능)
 
 export interface ApiSuccess<T> {
   success: true
@@ -89,7 +93,7 @@ export interface TimingMs {
   total: number | null
 }
 
-/** POST /api/sessions/{sessionId}/turns/text */
+/** POST /api/sessions/{sessionId}/turns/text · POST /api/sessions/{sessionId}/turns (음성) */
 export interface TurnResult {
   turnIndex: number
   requestedSlot: SlotName
