@@ -9,15 +9,17 @@ type Props = {
   slots: DialogSlots
   askingIntent: IntentKey | null
   lastTurn: Turn | undefined
+  className?: string
 }
 
 /** 지금까지 받은 접수 정보 (턴마다 누적·정정) */
-export function StatePanel({ slots, askingIntent, lastTurn }: Props) {
+export function StatePanel({ slots, askingIntent, lastTurn, className }: Props) {
   const filled = countFilled(slots)
   const changed = new Set(lastTurn?.changes.map((c) => c.intent))
 
   return (
     <Card
+      className={`flex flex-col ${className ?? ''}`}
       title="접수 상태"
       icon={<ClipboardList className="size-4" />}
       actions={
@@ -32,7 +34,8 @@ export function StatePanel({ slots, askingIntent, lastTurn }: Props) {
           style={{ width: `${(filled / INTENTS.length) * 100}%` }}
         />
       </div>
-      <ul className="-mx-3 space-y-0.5">
+      {/* 카드가 늘어나면 항목들이 남는 높이를 고르게 나눠 갖는다 */}
+      <ul className="-mx-3 flex flex-1 flex-col gap-0.5 *:flex-1">
         {INTENTS.map((def) => (
           <SlotRow
             key={def.key}
