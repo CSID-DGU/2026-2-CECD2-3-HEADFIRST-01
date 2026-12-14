@@ -15,6 +15,9 @@ CLASSIFIER_MODE = os.getenv("CLASSIFIER_MODE", "mock")
 VLLM_BASE_URL = os.getenv("VLLM_BASE_URL")
 VLLM_MODEL = os.getenv("VLLM_MODEL", "Qwen3.8-27B")
 
+# 프롬프트 형식: base(학습 데이터와 같은 형식) / p3(user 메시지 맨 앞에 질문받은 슬롯의 판정 기준을 붙임, 14B 어댑터용)
+PROMPT_STYLE = os.getenv("PROMPT_STYLE", "base")
+
 # 학습 데이터 system 메시지의 "슬롯과 정규화"에 나오는 슬롯 (ontology.yaml의 intents와 같다)
 SLOTS = ["consent", "name", "birth_date", "phone", "complaint_type", "occurred_date", "reply_channel"]
 
@@ -76,6 +79,47 @@ SYSTEM_PROMPT = """너는 구청 민원 전화 접수 상담에서 민원인 발
 - 마지막 USER 발화에 나온 정보만 출력. 이력에서 이미 받은 슬롯은 다시 출력하지 않음
 - 설명 없이 JSON 한 개만 출력"""
 
+# p3 형식에서 user 메시지 맨 앞에 붙는 슬롯별 판정 기준. 14B 어댑터 평가 파일(*_p3.jsonl)과 글자 하나까지 같아야 한다
+CRITERIA_COMMON = "- 질문받지 않은 슬롯 값을 함께 말하면 그 슬롯도 INFORM"
+CRITERIA = {
+    "consent": [
+        "- INFORM: 동의하면 true, 싫다 · 안 한다고 하면 false. 답 뒤에 질문이 붙어도 INFORM",
+        "- UNCERTAIN: 결정 없이 망설임 · 되묻기 · 회피만",
+    ],
+    "name": [
+        '- INFORM: 본인 이름 전체. 글자를 빗대어 설명하면("백화점의 백") 설명된 음절만 이어 붙임. 가족 얘기를 해도 본인 이름을 말하면 INFORM',
+        "- UNCERTAIN: 성만 / 일부 음절만 / 가족 · 지인 이름만 / 기억 안 남 · 거절 · 되묻기",
+    ],
+    "birth_date": [
+        '- INFORM: 연도(또는 나이)와 월 · 일을 모두 말함. 나이는 한국식 세는나이로 연도 계산, 음력이면 " (음력)"',
+        "- UNCERTAIN: 월 · 일만 / 연도 · 띠 · 나이만 / 연도 뒤 두 자리뿐 / 가족 생일 / 두 날짜 중 확정 못 함 / 거절 · 회피",
+    ],
+    "phone": [
+        '- INFORM: 이어 붙이면 010 포함 11자리 ("공 두 개" 같은 개수 표현은 풀어서 셈, 010 생략 시 채움, 이력에서 나눠 부른 앞부분과 이어 붙임)',
+        "- UNCERTAIN: 자릿수가 모자라거나 남음 / 가운데 · 끝자리만 / 가족 번호 / 기억 안 남 · 확정 못 함 / 거절 · 회피",
+    ],
+    "complaint_type": [
+        "- INFORM: 한 가지 민원. 불법 주정차 / 도로·보도 파손 / 가로등·보안등 고장 / 불법 광고물 / 쓰레기·동물 사체에 딱 맞지 않으면 기타",
+        "- UNCERTAIN: 두 가지 이상 민원을 함께 접수하려 함 / 무슨 일인지 말하지 않음",
+    ],
+    "occurred_date": [
+        "- INFORM: 시작일을 하나로 셀 수 있음(어제, 지난주 목요일, 열흘 전 → 오늘 날짜로 계산). 겪은 날만 있으면 그 날. 망설이다 끝에서 확정하면 INFORM",
+        '- UNCERTAIN: "사오일" · "칠팔월"처럼 두 값에 걸친 어림 / "무렵" / 서로 다른 날짜 둘(내가 본 날 vs 남이 말한 시작일) 중 확정 안 함 / ~였나?로 끝남',
+    ],
+    "reply_channel": [
+        "- INFORM: 문자 / 전화 / 회신 안 함 중 하나를 고름",
+        "- UNCERTAIN: 두 방법 사이에서 못 고름 / 되묻기 · 회피만",
+    ],
+}
+# 상담원이 값을 복창하고 확인을 받는 턴에서 슬롯 이름 뒤에 붙는 설명 (지금 데모에는 복창 턴이 없다)
+READBACK_NOTE = " (상담원 복창 확인 — 복창 값에 교정을 적용한 최종 값으로 INFORM)"
+
+
+def criteria_block(slot: str, readback: bool = False) -> str:
+    """질문받은 슬롯의 판정 기준 블록을 만든다."""
+    header = f"[판정 기준: 질문받은 슬롯 = {slot}{READBACK_NOTE if readback else ''}]"
+    return "\n".join([header, *CRITERIA[slot], CRITERIA_COMMON])
+
 
 def build_history(session: Session) -> list[str]:
     """세션 턴 기록을 대화 이력 줄로 만든다. 마지막 줄은 지금 묻고 있는 질문이다."""
@@ -100,6 +144,10 @@ def build_messages(session: Session, text: str, today: date) -> list[dict]:
     """분류기에 보낼 메시지(system, user)를 학습 데이터와 같은 형식으로 만든다."""
     history = "\n".join(build_history(session))
     user = f"[대화 이력]\n{history}\n\n[마지막 USER 발화]\n{text}"
+    if PROMPT_STYLE == "p3":
+        user = f"{criteria_block(next_slot(session))}\n\n{user}"
+    elif PROMPT_STYLE != "base":
+        raise ValueError(f"알 수 없는 PROMPT_STYLE: {PROMPT_STYLE!r} (가능한 값: base, p3)")
     return [
         {"role": "system", "content": SYSTEM_PROMPT.replace("{today}", today.isoformat())},
         {"role": "user", "content": user},
