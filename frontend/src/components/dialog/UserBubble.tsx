@@ -1,14 +1,24 @@
 import { useState } from 'react'
-import { Braces, Keyboard, Mic } from 'lucide-react'
+import { Braces, Keyboard, Mic, Send, SkipForward } from 'lucide-react'
 import type { Turn } from '@/types/dialog'
+import { verdictOf } from '@/utils/verdict'
 import { AudioReplayButton } from './AudioReplayButton'
 import { FrameChips } from './FrameChips'
+
+/** 서버·모델 출력과 같은 키 이름(slot/action/value)으로 보여 준다 */
+function toServerJson(turn: Turn) {
+  return {
+    requestedSlot: turn.askedIntent,
+    transcript: turn.transcript,
+    frames: turn.frames.map((f) => ({ slot: f.intent, action: f.action, value: f.value })),
+  }
+}
 
 /** 민원인 말풍선 (오른쪽) + 이번 턴 분류 결과 */
 export function UserBubble({ turn }: { turn: Turn }) {
   const [showJson, setShowJson] = useState(false)
   const InputIcon = turn.input === 'voice' ? Mic : Keyboard
-  const total = turn.latencyMs?.total
+  const verdict = verdictOf(turn)
 
   return (
     <div className="flex flex-col items-end gap-1.5">
@@ -16,6 +26,18 @@ export function UserBubble({ turn }: { turn: Turn }) {
         <InputIcon className="size-3" />
         민원인 · {turn.index}번째 응답
         {turn.audioUrl && <AudioReplayButton src={turn.audioUrl} />}
+        {verdict === 'accept' && (
+          <span className="inline-flex items-center gap-0.5 rounded bg-brand-100 px-1.5 py-px text-[11px] font-semibold text-brand-700">
+            <Send className="size-3" />
+            접수
+          </span>
+        )}
+        {verdict === 'missed' && (
+          <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-700">
+            <SkipForward className="size-3" />
+            미접수
+          </span>
+        )}
       </p>
       <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-brand-700 px-4 py-2.5 text-[15px] leading-relaxed text-white">
         {turn.transcript || <span className="opacity-70">(말소리 없음)</span>}
@@ -23,21 +45,19 @@ export function UserBubble({ turn }: { turn: Turn }) {
 
       <div className="flex max-w-[92%] flex-col items-end gap-1">
         <FrameChips frames={turn.frames} askedIntent={turn.askedIntent} changes={turn.changes} />
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
-          {total != null && <span className="tabular-nums">{total} ms</span>}
-          {turn.sttEngine && <span>STT {turn.sttEngine}</span>}
+        <div className="flex items-center gap-2 text-[11px] text-slate-400 tabular-nums">
           <button
             type="button"
             onClick={() => setShowJson((v) => !v)}
             className="inline-flex items-center gap-0.5 rounded px-1 hover:bg-slate-100 hover:text-slate-600"
           >
             <Braces className="size-3" />
-            {showJson ? '닫기' : 'frames'}
+            {showJson ? '닫기' : 'JSON'}
           </button>
         </div>
         {showJson && (
           <pre className="max-h-60 w-full overflow-auto rounded-lg bg-slate-900 p-3 text-left text-[11px] leading-relaxed text-slate-100">
-            {JSON.stringify({ askedIntent: turn.askedIntent, frames: turn.frames }, null, 2)}
+            {JSON.stringify(toServerJson(turn), null, 2)}
           </pre>
         )}
       </div>

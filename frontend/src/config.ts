@@ -3,7 +3,8 @@ export const config = {
   /** 명시적으로 'false' 일 때만 실제 API 사용 */
   useMock: import.meta.env.VITE_USE_MOCK !== 'false',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '',
-  maxUploadMB: Number(import.meta.env.VITE_MAX_UPLOAD_MB) || 25,
+  /** 백엔드 제한(10MB)과 맞춘다 */
+  maxUploadMB: Number(import.meta.env.VITE_MAX_UPLOAD_MB) || 10,
 } as const
 
 /** 업로드 허용 확장자 */

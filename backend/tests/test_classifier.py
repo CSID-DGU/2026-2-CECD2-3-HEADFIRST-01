@@ -162,3 +162,21 @@ def test_알_수_없는_모드는_에러(monkeypatch):
     monkeypatch.setattr(classifier, "CLASSIFIER_MODE", "gpt")
     with pytest.raises(ValueError):
         classify(create_session(), "네")
+
+
+def test_p3_형식은_질문받은_슬롯의_판정_기준을_맨_앞에_붙인다(monkeypatch):
+    session = create_session()
+    answer(session, "네 동의합니다.", "consent", True)
+    base = build_messages(session, "홍길동이요", date(2026, 11, 21))
+
+    monkeypatch.setattr(classifier, "PROMPT_STYLE", "p3")
+    messages = build_messages(session, "홍길동이요", date(2026, 11, 21))
+    assert messages[0] == base[0]
+    assert messages[1]["content"] == classifier.criteria_block("name") + "\n\n" + base[1]["content"]
+    assert messages[1]["content"].startswith("[판정 기준: 질문받은 슬롯 = name]\n- INFORM: 본인 이름 전체.")
+
+
+def test_알_수_없는_PROMPT_STYLE이면_오류(monkeypatch):
+    monkeypatch.setattr(classifier, "PROMPT_STYLE", "p4")
+    with pytest.raises(ValueError):
+        build_messages(create_session(), "네", date(2026, 11, 21))
